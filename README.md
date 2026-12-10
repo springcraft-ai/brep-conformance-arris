@@ -51,14 +51,17 @@ faces on one surface. Two faces arris holds on surfaces of their own are not fla
 surfaces be the same plane: the adapter does not compare them. All of this is arris's own
 statements, with no number of the adapter's.
 
-Left out of `supports`, since arris 0.12 has no one call of the protocol's shape for it: the sphere,
+Left out of `supports`, since arris 0.14 has no one call of the protocol's shape for it: the sphere,
 torus and cone constructors (the suite sends each as a revolution where a case only starts from
 one), slabs, drafts, the offset of a whole solid, stretches and shears, blends of unequal or varying
 size in one operation, a twisted sweep, face deletes, moves and thickens, sewing, curvatures at a
 point, and Betti numbers (arris gives lumps, voids and a genus, and counts lumps that touch apart,
 where the protocol counts them as one piece).
 
-arris moves a body rigidly in one call, so a scale and a mirror are refused. It reads each solid of
+arris moves a body rigidly in one call, and scales one uniformly about the world origin in
+another. A matrix that is exactly a positive multiple of the identity, with no translation, is
+answered by its scale; a scale with a turn or a move would take both calls, so it is refused, as is
+a mirror. A scaled copy arris cannot represent at its precision is refused as a failure. It reads each solid of
 a STEP file as a body of its own, so a file of several is refused.
 
 arris has no empty body. A boolean whose result has no material, or no thickness, is refused with a
