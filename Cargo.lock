@@ -13,9 +13,9 @@ dependencies = [
 
 [[package]]
 name = "arris"
-version = "0.12.0"
+version = "0.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b3f5ea9d0a390fb667a51e065be84ac3f89927b76f97fe2db8758b576e704af4"
+checksum = "cabe617caa9e205b6587d95e956bd3b1ad5024fc16aed2e767bf18a5f91d82f2"
 dependencies = [
  "arris-check",
  "arris-geom",
@@ -36,9 +36,9 @@ dependencies = [
 
 [[package]]
 name = "arris-check"
-version = "0.12.0"
+version = "0.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f15c9e84624356035e0e4e8e644a0d7783491392a81b9eb1d5f45b96c8d65c97"
+checksum = "1aa6f7dcd16a9a57f97981bb525804982795d69db22badd928cf06982b675311"
 dependencies = [
  "arris-geom",
  "arris-math",
@@ -47,9 +47,9 @@ dependencies = [
 
 [[package]]
 name = "arris-geom"
-version = "0.12.0"
+version = "0.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "271eb7803fd9720b2e5ed20ca06bac9d14ea7cb31b6b9e927299e25926f41eec"
+checksum = "278dd010df5ee30a12762d3fdc6fe5811c63f53001a60213334a4af37322527b"
 dependencies = [
  "arris-math",
  "serde",
@@ -58,9 +58,9 @@ dependencies = [
 
 [[package]]
 name = "arris-io"
-version = "0.12.0"
+version = "0.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cf80a34e076d972e790dc046f19f70eec58143912a2612ba618d36396df78a30"
+checksum = "0e1cdfe6c3410b2ce5fa27f46aef99315bc1774914fe3a26b50ffcdf4f81726d"
 dependencies = [
  "arris-check",
  "arris-geom",
@@ -75,9 +75,9 @@ dependencies = [
 
 [[package]]
 name = "arris-math"
-version = "0.12.0"
+version = "0.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cda94aff905deeb6a3b33622b437e8e53d09c4cad9158b072f8c16f94b606ff4"
+checksum = "92fb490c59bc0327fa8b44b70595963f2842fc302a7b1ca45aa9a67a893a1e03"
 dependencies = [
  "libm",
  "nalgebra",
@@ -87,9 +87,9 @@ dependencies = [
 
 [[package]]
 name = "arris-mesh"
-version = "0.12.0"
+version = "0.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c7da5782e9e9fc86dd747a0eb84c3811b039a7de3b82b5213b97293e026f3438"
+checksum = "6d07be8193931bf9dd410518d01e96e31b38a3d6b2b96299e55546539aab75f2"
 dependencies = [
  "arris-check",
  "arris-geom",
@@ -100,9 +100,9 @@ dependencies = [
 
 [[package]]
 name = "arris-ops"
-version = "0.12.0"
+version = "0.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "04296a779902645c4766a008189b69641e8198cae7512f22e04c77ec1d9d5645"
+checksum = "18bb4ea3a1b09b604f4edcffe86a9856fc2c47e5c129c5d5a82100fbb9db57e4"
 dependencies = [
  "arris-check",
  "arris-geom",
@@ -113,9 +113,9 @@ dependencies = [
 
 [[package]]
 name = "arris-topo"
-version = "0.12.0"
+version = "0.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "de9ad66a429f65023630fdca4974dc0432d1419f6dd04dff98c0786d92231ea8"
+checksum = "7c1b6118171c8242b1c3dd330f85b3d9e04d839d0df2ee7e331d1d3092089b00"
 dependencies = [
  "arris-geom",
  "arris-math",

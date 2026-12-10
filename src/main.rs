@@ -18,7 +18,7 @@ use arris::ops::query::{
 use arris::ops::{BooleanReason, InputReason, LoftKind, OpError, QueryReason, Reason, ShellSide};
 use arris::ops::{
     chamfer, common, cut, cut_many, extrude, fillet, fuse, fuse_many, loft, offset_faces,
-    primitive_box, primitive_cylinder, revolve, section, shell, sweep, transform,
+    primitive_box, primitive_cylinder, revolve, scale_body, section, shell, sweep, transform,
 };
 use arris::topo::provenance::Provenance;
 use arris::topo::{Body, Edge, Face, Model, Shape};
@@ -30,14 +30,16 @@ const NONE: &Control<'_> = &Control::NONE;
 
 /// arris's error as the protocol's refusal. An operation's error carries its kind: an input or a
 /// result that is no solid is the request's fault, a pair of surfaces arris has no formula for is
-/// unsupported, and anything else is a failure. A tight box arris cannot certify is its own
-/// failure, not the request's.
+/// unsupported, and anything else is a failure. A tight box arris cannot certify, and a scaled
+/// copy arris cannot represent at its precision, are its own failures, not the request's.
 fn err<E: std::fmt::Display + 'static>(e: E) -> Refusal {
     let reason = e.to_string();
     match (&e as &dyn std::any::Any).downcast_ref::<OpError>() {
         Some(OpError::Unsupported { .. }) => Refusal::unsupported(reason),
         Some(OpError::Degenerate {
-            reason: Reason::Query(QueryReason::BoundsUncertified),
+            reason:
+                Reason::Query(QueryReason::BoundsUncertified)
+                | Reason::Input(InputReason::UnrepresentableScale),
             ..
         }) => Refusal::failed(reason),
         Some(
@@ -385,15 +387,22 @@ fn faces_at(m: &Model, body: Body, points: &[model::Vec3]) -> Result<Vec<Face>, 
         .collect()
 }
 
-/// `body` moved by the rows `[R | t]`. arris moves a body rigidly in one call: a scale or a mirror
-/// is refused.
+/// `body` moved by the rows `[R | t]`. arris moves a body rigidly in one call, and scales one
+/// uniformly about the world origin in another: a matrix that is exactly `c·I` with no
+/// translation is its scale, and any other scale, and a mirror, are refused.
 fn moved(m: &mut Model, body: Body, mat: [[f64; 4]; 3]) -> Result<Body, Refusal> {
+    let c = mat[0][0];
+    let uniform = (0..3).all(|i| (0..4).all(|j| mat[i][j] == if i == j { c } else { 0.0 }));
+    if uniform && c > 0.0 && c != 1.0 {
+        return Ok(scale_body(m, body, c, NONE).map_err(err)?.0);
+    }
     let r = Matrix3::from_fn(|i, j| mat[i][j]);
     if (r.determinant() - 1.0).abs() > 1e-9
         || (r * r.transpose() - Matrix3::identity()).norm() > 1e-9
     {
         return Err(Refusal::unsupported(
-            "arris moves bodies rigidly: a scale or a mirror is not supported",
+            "arris moves bodies rigidly, and scales them only about the origin with no turn or \
+             move: this scale or mirror is not supported",
         ));
     }
     let t = Vec3::new(mat[0][3], mat[1][3], mat[2][3]);
@@ -423,7 +432,7 @@ impl brep_protocol::Kernel for Arris {
     }
 
     fn version(&self) -> String {
-        "0.12.0".into()
+        "0.14.0".into()
     }
 
     fn tolerance(&self) -> f64 {
@@ -954,7 +963,7 @@ impl brep_protocol::Kernel for Arris {
             .map_or(0.0, |c| c.area))
     }
 
-    /// What arris 0.12 has one call of the protocol's shape for. The Betti numbers are left out
+    /// What arris 0.14 has one call of the protocol's shape for. The Betti numbers are left out
     /// with those it does not have, since the adapter does not assemble them: arris gives lumps,
     /// voids and a genus, and the protocol counts solids that touch as one piece.
     fn supports(&self) -> Vec<String> {
