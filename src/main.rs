@@ -371,18 +371,26 @@ fn edges_at(m: &Model, body: Body, points: &[model::Vec3]) -> Result<Vec<Edge>, 
         .collect()
 }
 
-/// The face of `body` each point lies on.
+/// The face of `body` each point lies on: the one face arris's distance query puts within `10·ε`
+/// of it. A point several faces pass that near, on an edge or a vertex, is one the adapter does not
+/// choose for.
 fn faces_at(m: &Model, body: Body, points: &[model::Vec3]) -> Result<Vec<Face>, Refusal> {
     let all = m.faces(body).map_err(err)?;
     points
         .iter()
         .map(|&p| {
-            all.iter()
-                .filter_map(|&f| gap(m, p3(p), Shape::from(f)).map(|d| (d, f)))
-                .filter(|(d, _)| *d <= 1e-6)
-                .min_by(|a, b| a.0.total_cmp(&b.0))
-                .map(|(_, f)| f)
-                .ok_or_else(|| Refusal::invalid(format!("no face passes through {p:?}")))
+            let on: Vec<Face> = all
+                .iter()
+                .filter(|&&f| gap(m, p3(p), Shape::from(f)).is_some_and(|d| d <= 1e-6))
+                .copied()
+                .collect();
+            match on[..] {
+                [f] => Ok(f),
+                [] => Err(Refusal::invalid(format!("no face passes through {p:?}"))),
+                _ => Err(Refusal::unsupported(
+                    "a point on an edge or a vertex, where several faces meet",
+                )),
+            }
         })
         .collect()
 }
