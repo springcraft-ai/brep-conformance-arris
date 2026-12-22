@@ -2,7 +2,7 @@
 //! conformance suite can drive this kernel.
 
 use std::collections::{HashMap, HashSet};
-use std::f64::consts::TAU;
+use std::f64::consts::{PI, TAU};
 use std::process::ExitCode;
 
 use arris::Control;
@@ -77,7 +77,7 @@ fn placement(f: &model::Frame) -> Result<Isometry, Refusal> {
 
 /// The suite's profile as one of arris's, drawn in `plane`: its first loop the outer, the rest
 /// holes. arris draws an arc through a point on it, so each arc goes as its end through its middle,
-/// and a whole circle as two halves.
+/// and one of more than a half turn, which a whole circle is, as two halves.
 fn sketch(p: &profile::Profile, plane: Frame) -> Result<Profile, Refusal> {
     let at = |c: [f64; 2], r: f64, a: f64| Point2::new(c[0] + r * a.cos(), c[1] + r * a.sin());
     let path = |lp: &[profile::Seg]| -> Result<ProfileLoop, Refusal> {
@@ -96,7 +96,7 @@ fn sketch(p: &profile::Profile, plane: Frame) -> Result<Profile, Refusal> {
                     sweep,
                 } => {
                     start.get_or_insert(at(center, radius, a0));
-                    let halves = if sweep.abs() >= TAU - 1e-12 { 2 } else { 1 };
+                    let halves = if sweep.abs() > PI { 2 } else { 1 };
                     let step = sweep / f64::from(halves);
                     for k in 0..halves {
                         let a = a0 + step * f64::from(k);
@@ -404,17 +404,17 @@ fn moved(m: &mut Model, body: Body, mat: [[f64; 4]; 3]) -> Result<Body, Refusal>
     if uniform && c > 0.0 && c != 1.0 {
         return Ok(scale_body(m, body, c, NONE).map_err(err)?.0);
     }
+    // Rigid where `M` is a similarity of scale 1 by the contract's test, `‖MᵀM − I‖ ≤ 1e-8`, and no
+    // mirror; it is then moved by the rotation nearest `M`, as the contract allows.
     let r = Matrix3::from_fn(|i, j| mat[i][j]);
-    if (r.determinant() - 1.0).abs() > 1e-9
-        || (r * r.transpose() - Matrix3::identity()).norm() > 1e-9
-    {
+    if r.determinant() <= 0.0 || (r.transpose() * r - Matrix3::identity()).norm() > 1e-8 {
         return Err(Refusal::unsupported(
             "arris moves bodies rigidly, and scales them only about the origin with no turn or \
              move: this scale or mirror is not supported",
         ));
     }
     let t = Vec3::new(mat[0][3], mat[1][3], mat[2][3]);
-    let q = UnitQuaternion::from_rotation_matrix(&Rotation3::from_matrix_unchecked(r));
+    let q = UnitQuaternion::from_rotation_matrix(&Rotation3::from_matrix(&r));
     Ok(transform(m, body, &Isometry::new(q, t), NONE)
         .map_err(err)?
         .0)
