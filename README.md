@@ -51,7 +51,7 @@ faces on one surface. Two faces arris holds on surfaces of their own are not fla
 surfaces be the same plane: the adapter does not compare them. All of this is arris's own
 statements, with no number of the adapter's.
 
-Left out of `supports`, since arris 0.14 has no one call of the protocol's shape for it: the sphere,
+Left out of `supports`, since arris 0.15 has no one call of the protocol's shape for it: the sphere,
 torus and cone constructors (the suite sends each as a revolution where a case only starts from
 one), slabs, drafts, the offset of a whole solid, stretches and shears, blends of unequal or varying
 size in one operation, a twisted sweep, face deletes, moves and thickens, sewing, curvatures at a

@@ -440,7 +440,7 @@ impl brep_protocol::Kernel for Arris {
     }
 
     fn version(&self) -> String {
-        "0.14.0".into()
+        "0.15.0".into()
     }
 
     fn tolerance(&self) -> f64 {
@@ -971,7 +971,7 @@ impl brep_protocol::Kernel for Arris {
             .map_or(0.0, |c| c.area))
     }
 
-    /// What arris 0.14 has one call of the protocol's shape for. The Betti numbers are left out
+    /// What arris 0.15 has one call of the protocol's shape for. The Betti numbers are left out
     /// with those it does not have, since the adapter does not assemble them: arris gives lumps,
     /// voids and a genus, and the protocol counts solids that touch as one piece.
     fn supports(&self) -> Vec<String> {
